@@ -77,5 +77,16 @@ def fit_history(messages: list[dict], context_window: int, reply_budget: int) ->
 
 
 def budget_report(original: list[dict], kept: list[dict], context_window: int, reply_budget: int) -> dict:
-    # TODO: step 6
-    raise NotImplementedError
+    prompt_tokens = conversation_tokens(kept)
+
+    _, original_turns = split_turns(original)
+    _, trimmed_turns = split_turns(kept)
+
+    return {
+        "prompt_tokens": prompt_tokens,
+        "reply_budget": reply_budget,
+        "free_tokens": context_window - reply_budget - prompt_tokens,
+        "kept_messages": len(kept),
+        "dropped_messages": len(original) - len(kept),
+        "dropped_turns": len(original_turns) - len(trimmed_turns)
+    }
