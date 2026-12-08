@@ -9,8 +9,8 @@ REPLY_PRIMING = 3
 
 
 def message_tokens(message: dict) -> int:
-    # TODO: step 1
-    raise NotImplementedError
+    content = message.get("content") or ""
+    return count_tokens(content) + MESSAGE_OVERHEAD
 
 
 def conversation_tokens(messages: list[dict]) -> int:
