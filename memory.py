@@ -15,8 +15,29 @@ class ContextOverflowError(Exception):
 
 
 def split_turns(messages: list[dict]) -> tuple[list[dict], list[list[dict]]]:
-    # TODO: step 3
-    raise NotImplementedError
+    system_messages = []
+    turns = []
+    current_turn = []
+
+    for message in messages:
+        role = message.get("role")
+
+        if role == "system":
+            system_messages.append(message)
+
+        elif role == "user":
+            if current_turn:
+                turns.append(current_turn)
+
+            current_turn = [message]
+
+        elif role == "assistant":
+            current_turn.append(message)
+
+    if current_turn:
+        turns.append(current_turn)
+
+    return system_messages, turns
 
 
 def fit_history(messages: list[dict], context_window: int, reply_budget: int) -> list[dict]:
