@@ -41,8 +41,39 @@ def split_turns(messages: list[dict]) -> tuple[list[dict], list[list[dict]]]:
 
 
 def fit_history(messages: list[dict], context_window: int, reply_budget: int) -> list[dict]:
-    # TODO: steps 4 and 5
-    raise NotImplementedError
+    prompt_budget = context_window - reply_budget
+
+    system_messages, turns = split_turns(messages)
+
+    last_turn = turns[-1] if turns else []
+
+    minimum_messages = system_messages + last_turn
+
+    required_tokens = conversation_tokens(minimum_messages)
+
+    if required_tokens > prompt_budget:
+        raise ContextOverflowError(required_tokens, prompt_budget)
+
+    selected_turns = [last_turn] if last_turn else []
+
+    for turn in reversed(turns[:-1]):
+        candidate = turn + [message for selected in selected_turns for message in selected]
+
+        candidate_messages = system_messages + candidate
+
+        if conversation_tokens(candidate_messages) > prompt_budget:
+            break
+
+        selected_turns.insert(0, turn)
+
+    result = system_messages + [
+        message
+        for turn in selected_turns
+        for message in turn
+    ]
+
+    return result
+
 
 
 def budget_report(original: list[dict], kept: list[dict], context_window: int, reply_budget: int) -> dict:
