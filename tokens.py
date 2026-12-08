@@ -14,5 +14,6 @@ def message_tokens(message: dict) -> int:
 
 
 def conversation_tokens(messages: list[dict]) -> int:
-    # TODO: step 2
-    raise NotImplementedError
+    total = sum(message_tokens(message) for message in messages)
+    return total + REPLY_PRIMING
+
